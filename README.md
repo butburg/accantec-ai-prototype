@@ -142,3 +142,8 @@ ollama stop <model-name>
 docker exec -it open-webui sh
 ```
 
+## 5. Additional Documentation
+
+- **[Monitoring and Observability Tools](Monitoring%20and%20Observability%20Tools.md)** - Overview of monitoring solutions (Uptime Kuma, Open WebUI Analytics, OpenTelemetry)
+- **[OpenTelemetry Concept and Setup](OpenTelemetry%20Concept%20and%20Setup.md)** - Understanding OpenTelemetry and how to configure it for Open WebUI
+
