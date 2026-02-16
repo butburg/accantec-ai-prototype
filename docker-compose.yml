@@ -1,0 +1,40 @@
+services:
+  lgtm:
+    image: grafana/otel-lgtm:latest
+    container_name: lgtm
+    ports:
+      - "3000:3000"   # Grafana UI
+      - "4317:4317"   # OTLP gRPC
+      - "4318:4318"   # OTLP HTTP (optional)
+    restart: unless-stopped
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: open-webui
+    depends_on:
+      - lgtm
+    ports:
+      - "${OPEN_WEBUI_PORT:-8088}:8080"
+    volumes:
+      - open-webui:/app/backend/data
+    env_file:
+      - .env
+    environment:
+      # OpenTelemetry an
+      - ENABLE_OTEL=true
+      - ENABLE_OTEL_METRICS=true
+      - ENABLE_OTEL_TRACES=true
+
+      # Export zum LGTM Stack
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://lgtm:4317
+      - OTEL_EXPORTER_OTLP_INSECURE=true
+      - OTEL_SERVICE_NAME=open-webui
+
+    # Damit OLLAMA_BASE_URL=http://host.docker.internal:11434 auch unter Linux klappt:
+    extra_hosts:
+      - host.docker.internal:host-gateway
+
+    restart: unless-stopped
+
+volumes:
+  open-webui:
