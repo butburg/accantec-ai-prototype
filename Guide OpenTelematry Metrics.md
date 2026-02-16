@@ -1,79 +1,45 @@
-OpenTelemetry
-​
- Zusammenfassung
-Open WebUI supports distributed tracing and metrics export via OpenTelemetry (OTel) protocol (OTLP), enabling integration with observability stacks like Grafana LGTM, Jaeger, Tempo, and Prometheus. Users can configure OpenTelemetry in Open WebUI using environment variables, and the backend automatically instruments FastAPI, SQLAlchemy, Redis, and external calls. To use a different OpenTelemetry Collector, users can specify the endpoint and other configurations in the environment variables.
-​
-Open WebUI supports distributed tracing and metrics export via the OpenTelemetry (OTel) protocol (OTLP). This enables integration with modern observability stacks such as Grafana LGTM (Loki, Grafana, Tempo, Mimir), as well as Jaeger, Tempo, and Prometheus to monitor requests, database/Redis queries, response times, and more in real-time.
+# OpenTelemetry (OTel) - Monitoring & Tracing Guide
 
-Additional Dependencies
+## Overview
 
-If you are running Open WebUI from source or via pip (outside of the official Docker images), OpenTelemetry dependencies may not be installed by default. You may need to install them manually:
+OpenTelemetry is a standardized way to collect observability data from applications. It allows you to track how your application behaves at runtime—what requests are being made, how long they take, and when errors occur.
 
-pip install opentelemetry-api opentelemetry-sdk opentelemetry-exporter-otlp
-🚀 Quick Start with Docker Compose
+## Key Concepts
 
-The fastest way to get started with observability is with the pre-configured Docker Compose:
+### Distributed Tracing
+Tracks individual requests as they flow through your system. Each request generates a "trace" that shows:
+- Which components processed the request
+- How long each step took
+- Where errors or bottlenecks occurred
 
-The docker-compose.otel.yaml file sets up these components:
+### Metrics
+Numerical measurements collected over time:
+- Request counts and rates
+- Response durations
+- Error frequencies
+- Custom application metrics
 
-Service	Port(s)	Description
-grafana	3000 (UI), 4317 (OTLP/gRPC), 4318 (HTTP)	Grafana LGTM (Loki+Grafana+Tempo+Mimir) all-in-one
-open-webui	8088 (default) → 8080	WebUI, OTEL enabled, exposes on host port 8088
-After startup, access the Grafana dashboard at http://localhost:3000 Login: admin / admin
+## Why It Matters
 
-⚙️ Environment Variables
+When running AI services like Open WebUI, observability helps you:
+- **Debug issues** by seeing exactly what happened during a request
+- **Monitor performance** to catch slowdowns early
+- **Understand usage patterns** of your AI assistants
+- **Identify bottlenecks** in database queries, API calls, or processing
 
-You can configure OpenTelemetry in Open WebUI with these environment variables (as used in the Compose file):
+## Integration Options
 
-Variable	Default	Description
-ENABLE_OTEL	true in Compose	Master switch to enable OpenTelemetry setup
-ENABLE_OTEL_TRACES	true in Compose	Enable distributed tracing export
-ENABLE_OTEL_METRICS	true in Compose	Enable FastAPI HTTP metrics export
-OTEL_EXPORTER_OTLP_ENDPOINT	http://grafana:4317 in Compose	OTLP gRPC/HTTP Collector endpoint URL
-OTEL_EXPORTER_OTLP_INSECURE	true in Compose	Insecure (no TLS) connection for OTLP
-OTEL_SERVICE_NAME	open-webui	Service name (tagged in traces and metrics)
-OTEL_BASIC_AUTH_USERNAME / OTEL_BASIC_AUTH_PASSWORD	(empty)	Basic Auth credentials if Collector requires them
-tip
+OpenTelemetry works with popular observability stacks:
+- **Grafana LGTM** - All-in-one stack for logs, metrics, and traces
+- **Prometheus** - Metrics collection and alerting
+- **Jaeger** - Distributed tracing visualization
+- **Tempo** - Trace storage and querying
 
-Override defaults in your .env file or Compose file as needed.
+## Common Setup Pattern
 
-📊 Data Collection
+1. Enable OpenTelemetry in your application
+2. Configure an exporter endpoint (where to send the data)
+3. Point it to your observability backend
+4. View traces and metrics in your dashboard
 
-Distributed Tracing
-
-The Open WebUI backend automatically instruments:
-
-FastAPI (routes)
-SQLAlchemy (database queries)
-Redis
-requests, httpx, aiohttp (external calls)
-Each trace span includes rich data such as:
-
-db.instance, db.statement, redis.args
-http.url, http.method, http.status_code
-Error details (error.message, error.kind) on exceptions
-Metrics Collection
-
-WebUI exports the following metrics via OpenTelemetry:
-
-Instrument	Type	Unit	Labels
-http.server.requests	Counter	1	http.method, http.route, http.status_code
-http.server.duration	Histogram	ms	(same as above)
-Metrics are sent via OTLP (default every 10 seconds) and can be visualized in Grafana (via Prometheus/Mimir).
-
-🔧 Custom Collector Setup
-
-To use a different (external) OpenTelemetry Collector/Stack:
-
-🚨 Troubleshooting
-
-Traces/metrics not appearing in Grafana?
-
-Double-check ENABLE_OTEL, ENABLE_OTEL_TRACES, and ENABLE_OTEL_METRICS are all set to true
-Is the endpoint correct? (OTEL_EXPORTER_OTLP_ENDPOINT)
-Inspect logs from Open WebUI (docker logs open-webui) for OTLP errors
-Collector's OTLP port (4317) should be open and reachable. Try: curl http://localhost:4317 (replace host as needed)
-Authentication required?
-
-Set OTEL_BASIC_AUTH_USERNAME and OTEL_BASIC_AUTH_PASSWORD for auth-protected collectors
-If using SSL/TLS, adjust or remove OTEL_EXPORTER_OTLP_INSECURE as appropriate
+The OTLP (OpenTelemetry Protocol) is the standard way applications communicate observability data to collectors.
