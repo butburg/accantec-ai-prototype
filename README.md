@@ -31,8 +31,40 @@ docker-compose up -d
 
 - Open WebUI ist verfügbar unter: **http://localhost:8088**
 - Grafana (LGTM Observability) unter: **http://localhost:3000**
+- Kokoro TTS API unter: **http://localhost:8880**
+  - Web Player: **http://localhost:8880/web/**
+  - API Docs: **http://localhost:8880/docs**
 
-## 2. Container Lifecycle
+## 2. Kokoro TTS Service
+
+Kokoro is a fast text-to-speech (TTS) service running locally, compatible with OpenAI's TTS API format.
+
+### Features
+
+- **67 voice packs** included
+- **OpenAI-compatible API** (drop-in replacement)
+- **Web player** interface for testing
+- **FastAPI** backend with automatic docs
+
+### Usage
+
+**OpenAI-compatible endpoint:**
+```bash
+curl -X POST http://localhost:8880/v1/audio/speech \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "kokoro",
+    "input": "Hello, this is a test",
+    "voice": "af_heart"
+  }' \
+  --output speech.mp3
+```
+
+**Available voices:** Visit http://localhost:8880/docs to see all 67 available voices.
+
+**Integration with Open WebUI:** You can configure Open WebUI to use Kokoro for TTS by setting the TTS API URL to `http://kokoro-tts:8880` in the admin settings (use the container name for inter-container communication).
+
+## 3. Container Lifecycle
 
 ### Nach `.env` Änderungen
 
@@ -72,7 +104,7 @@ docker-compose up -d
 
 Compose erstellt automatisch neue Container aus den neuen Images und ersetzt die alten.
 
-## 3. Datenpersistenz
+## 4. Datenpersistenz
 
 **Alle Daten** (Chats, Prompts, User-Einstellungen) werden im Docker Volume `open-webui` gespeichert.
 
@@ -90,7 +122,7 @@ docker run --rm -v open-webui:/data -v $(pwd):/backup alpine tar czf /backup/ope
 docker run --rm -v open-webui:/data -v $(pwd):/backup alpine sh -c "cd /data && tar xzf /backup/open-webui-backup.tar.gz"
 ```
 
-## 4. Helpful Commands
+## 5. Helpful Commands
 
 ### Logs anzeigen
 
@@ -142,7 +174,7 @@ ollama stop <model-name>
 docker exec -it open-webui sh
 ```
 
-## 5. Additional Documentation
+## 6. Additional Documentation
 
 - **[Monitoring and Observability Tools](Monitoring%20and%20Observability%20Tools.md)** - Overview of monitoring solutions (Uptime Kuma, Open WebUI Analytics, OpenTelemetry)
 - **[OpenTelemetry Concept and Setup](OpenTelemetry%20Concept%20and%20Setup.md)** - Understanding OpenTelemetry and how to configure it for Open WebUI
