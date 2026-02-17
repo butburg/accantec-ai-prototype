@@ -8,6 +8,13 @@ services:
       - "4318:4318"   # OTLP HTTP (optional)
     restart: unless-stopped
 
+  kokoro-tts:
+    image: ghcr.io/remsky/kokoro-fastapi-cpu:latest
+    container_name: kokoro-tts
+    ports:
+      - "8880:8880"   # Kokoro TTS API
+    restart: unless-stopped
+
   open-webui:
     image: ghcr.io/open-webui/open-webui:main
     container_name: open-webui
