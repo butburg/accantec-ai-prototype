@@ -77,19 +77,18 @@ Diese Punkte sind für Governance, Controlling und spätere Skalierung relevant.
 
 ---
 
-## 5. Text-to-Speech / Speech-to-Text
+## 5. Integrierte Chat-Funktionen (Speech-to-Text, Bildgenerierung, Websuche)
 
-### 5.1 Allgemeine Erkenntnisse
+### 5.1 Speech-to-Text Integration (Roadmap)
+
 - Browserbasierte Standard-TTS-Ausgaben sind qualitativ unzureichend
 - Das in Open Web UI vorhandene Default-TTS-Modell war im Test nicht lauffähig
 - Erfolgreich getestet wurde ein separates lokales TTS-Modell: **Kokoro**
-  - Betrieb in einem eigenen Docker-Container
-  - Anbindung über Schnittstelle an Open Web UI
-  - Stabile Funktion im Test
+   - Betrieb in einem eigenen Docker-Container
+   - Anbindung über Schnittstelle an Open Web UI
+   - Stabile Funktion im Test
 
 Die modulare Architektur erlaubt den parallelen Betrieb mehrerer spezialisierter KI-Services.
-
-### 5.2 Speech-to-Text Integration (Roadmap)
 
 Open Web UI unterstützt lokal Whisper für STT-Funktionalität. Als erste Phase ist eine STT-Integration geplant:
 
@@ -105,9 +104,39 @@ Open Web UI unterstützt lokal Whisper für STT-Funktionalität. Als erste Phase
 - Vorteile: Höhere Verarbeitungsgeschwindigkeit, bessere Spracherkennung
 - Nachteil: Kosten-/Datenschutz-Abwägung notwendig
 
+### 5.2 Bildgenerierung (API-basiert)
+
+Für Rich-Chat-Anwendungsfälle mit Bildausgabe wird die Bildgenerierung über einen externen API-Provider angebunden.
+
+**Setup (Phase 1):**
+- Nutzung eines zentral verwalteten API Keys (kein persönlicher Key)
+- Hinterlegung des Keys als Secret/Environment-Variable im Deployment
+- Konfiguration des Image-Providers im Open Web UI Admin-Panel
+- Modell-/Provider-Freigabe gruppenbasiert über das Rechtekonzept
+
+**Betriebsimplikationen:**
+- Kosten fallen nutzungsabhängig pro Bildanfrage an
+- Monitoring und Limitierung erfolgen primär beim API-Provider
+- Key-Rotation und Secret-Handling liegen beim Deployment-/Hosting-Team
+
+### 5.3 Websuche (Docker + SearchNGX)
+
+Für Websearch im Chat wird ein separater Search-Service als Docker-Container betrieben und in Open Web UI als externes Tool angebunden.
+
+**Setup (Phase 1):**
+- Betrieb von SearchNGX in einem dedizierten Docker-Container
+- Erreichbarkeit über interne Service-URL (z. B. Docker-Netzwerk)
+- Anbindung in Open Web UI als Websearch-Tool/HTTP-Endpoint
+- Optionales Rate-Limiting und Logging auf Container- bzw. Reverse-Proxy-Ebene
+
+**Betriebsimplikationen:**
+- Entkopplung von Chat- und Search-Laufzeit vereinfacht Skalierung und Fehlerisolation
+- Suchqualität und Antwortlatenz hängen von SearchNGX-Konfiguration und Ressourcen ab
+- Zugriffsrechte auf Websearch können über Open Web UI Gruppen/Tools gesteuert werden
+
 ---
 
-## 6. Tools & API-Integrationen
+## 6. Benutzerdefinierte Tools & API-Integrationen
 
 - Eigene Tools können als Skripte eingebunden werden
 - Tools können externe APIs ansprechen
