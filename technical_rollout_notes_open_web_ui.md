@@ -125,9 +125,9 @@ Für Websearch im Chat wird ein separater Search-Service als Docker-Container be
 
 **Setup (Phase 1):**
 - Betrieb von SearchNGX in einem dedizierten Docker-Container
+   - **WICHTIG**: in der Config / settings yml unter formats neben html **json** hinzufügen
 - Erreichbarkeit über interne Service-URL (z. B. Docker-Netzwerk)
 - Anbindung in Open Web UI als Websearch-Tool/HTTP-Endpoint
-- Optionales Rate-Limiting und Logging auf Container- bzw. Reverse-Proxy-Ebene
 
 **Betriebsimplikationen:**
 - Entkopplung von Chat- und Search-Laufzeit vereinfacht Skalierung und Fehlerisolation
