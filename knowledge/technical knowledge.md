@@ -1,0 +1,18 @@
+- Betrieb von **Websuche** mit `SearchNGX` in einem dedizierten Docker-Container
+   - WICHTIG: in der Config / settings yml unter formats neben html **json** hinzufügen
+- für **TTS** mit `openai-edge-tts` unter domain/admin/settings/audio
+    - Text-zu-Sprache-Engine (OpenAI): http://host.docker.internal:5050
+    - API-Schlüssel: your_api_key_here
+    - TTS Modell: tts-1-hd
+    - Weitere Parameter: {"speed": "0.99"}
+    - es können folgenden Stimmen in TTS-Stimme eingesetzt werden:
+        - de-AT-IngridNeural                 Female    General                Friendly, Positive
+        - de-AT-JonasNeural                  Male      General                Friendly, Positive
+        - de-CH-JanNeural                    Male      General                Friendly, Positive
+        - de-CH-LeniNeural                   Female    General                Friendly, Positive
+        - de-DE-AmalaNeural                  Female    General                Friendly, Positive
+        - de-DE-ConradNeural                 Male      General                Friendly, Positive
+        - **de-DE-FlorianMultilingualNeural    Male      General**                Friendly, Positive
+        - de-DE-KatjaNeural                  Female    General                Friendly, Positive
+        - de-DE-KillianNeural                Male      General                Friendly, Positive
+        - **de-DE-SeraphinaMultilingualNeural  Female    General**                Friendly, Positive
