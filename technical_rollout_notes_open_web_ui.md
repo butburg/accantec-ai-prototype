@@ -119,20 +119,38 @@ Für Rich-Chat-Anwendungsfälle mit Bildausgabe wird die Bildgenerierung über e
 - Monitoring und Limitierung erfolgen primär beim API-Provider
 - Key-Rotation und Secret-Handling liegen beim Deployment-/Hosting-Team
 
-### 5.3 Websuche (Docker + SearchNGX)
+### 5.3 Websuche (Docker + SearXNG)
 
-Für Websearch im Chat wird ein separater Search-Service als Docker-Container betrieben und in Open Web UI als externes Tool angebunden.
+Für Websearch im Chat wird ein separater SearXNG-Service als Docker-Container betrieben und in Open Web UI als externes Tool angebunden.
 
 **Setup (Phase 1):**
-- Betrieb von SearchNGX in einem dedizierten Docker-Container
-   - **WICHTIG**: in der Config / settings yml unter formats neben html **json** hinzufügen
+- Betrieb von SearXNG in einem dedizierten Docker-Container
+   - **WICHTIG**: `settings.yml` muss `html` und `json` unter `search.formats` enthalten
 - Erreichbarkeit über interne Service-URL (z. B. Docker-Netzwerk)
 - Anbindung in Open Web UI als Websearch-Tool/HTTP-Endpoint
+- Für die Compose-Integration wird als interne URL `http://searxng:8080/search?q=<query>` verwendet
 
 **Betriebsimplikationen:**
 - Entkopplung von Chat- und Search-Laufzeit vereinfacht Skalierung und Fehlerisolation
-- Suchqualität und Antwortlatenz hängen von SearchNGX-Konfiguration und Ressourcen ab
+- Suchqualität und Antwortlatenz hängen von SearXNG-Konfiguration und Ressourcen ab
 - Zugriffsrechte auf Websearch können über Open Web UI Gruppen/Tools gesteuert werden
+
+### 5.4 Text-to-Speech (OpenAI Edge TTS)
+
+Für TTS im Chat wird ein separater `openai-edge-tts`-Service als Docker-Container betrieben und in Open Web UI als OpenAI-kompatibler Audio-Provider angebunden.
+
+**Setup (Phase 1):**
+- Betrieb von `openai-edge-tts` in einem dedizierten Docker-Container
+- Open Web UI nutzt die Audio-Admin-Settings mit `AUDIO_TTS_ENGINE=openai`
+- Interne Service-URL: `http://openai-edge-tts:5050/v1`
+- API-Key-Baseline: `your_api_key_here`
+- Sprach-Baseline für Deutsch: `de-DE-SeraphinaMultilingualNeural`
+- Modell-Baseline: `tts-1-hd`
+
+**Betriebsimplikationen:**
+- Die Audio-Konfiguration muss im Admin-Panel konsistent zu Compose und Dokumentation bleiben
+- Voice-Auswahl und Modellwahl sollten für Testzwecke stabil vorgegeben werden
+- Die Container-URL muss innerhalb des Compose-Netzwerks auflösbar sein
 
 ---
 

@@ -34,6 +34,8 @@ docker-compose up -d
 - Kokoro TTS API unter: **http://localhost:8880**
   - Web Player: **http://localhost:8880/web/**
   - API Docs: **http://localhost:8880/docs**
+- SearXNG Websuche unter: **http://localhost:8888**
+- OpenAI Edge TTS unter: **http://localhost:5050**
 
 ## 2. Kokoro TTS Service
 
@@ -64,7 +66,46 @@ curl -X POST http://localhost:8880/v1/audio/speech \
 
 **Integration with Open WebUI:** You can configure Open WebUI to use Kokoro for TTS by setting the TTS API URL to `http://kokoro-tts:8880` in the admin settings (use the container name for inter-container communication).
 
-## 3. Container Lifecycle
+## 3. SearXNG Web Search Service
+
+SearXNG is available as a dedicated Docker container in the same Compose stack.
+
+### Usage
+
+**Search endpoint:**
+```bash
+curl "http://localhost:8888/search?q=openwebui"
+```
+
+**Integration with Open WebUI:** Use `http://searxng:8080/search?q=<query>` as the search URL from inside the Compose network.
+
+**Configuration note:** `websearch/config/settings.yml` keeps `html` and `json` enabled in `search.formats`, which is required for Open WebUI web search integration.
+
+## 4. OpenAI Edge TTS Service
+
+OpenAI Edge TTS is available as a dedicated Docker container for the Open WebUI audio stack.
+
+### Usage
+
+**OpenAI-compatible TTS endpoint:**
+```bash
+curl -X POST http://localhost:5050/v1/audio/speech \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer your_api_key_here" \
+  -d '{"input":"Hello from Open WebUI","voice":"de-DE-SeraphinaMultilingualNeural"}' \
+  --output test.mp3
+```
+
+**Open WebUI admin settings:**
+- TTS engine: `OpenAI`
+- TTS API Base URL: `http://openai-edge-tts:5050/v1`
+- API key: `your_api_key_here`
+- Model: `tts-1-hd`
+- Voice baseline for German: `de-DE-SeraphinaMultilingualNeural`
+
+**Container-side baseline:** the compose stack defaults to the same German voice and a `0.99` speed setting.
+
+## 5. Container Lifecycle
 
 ### Nach `.env` Änderungen
 
@@ -104,7 +145,7 @@ docker-compose up -d
 
 Compose erstellt automatisch neue Container aus den neuen Images und ersetzt die alten.
 
-## 4. Datenpersistenz
+## 6. Datenpersistenz
 
 **Alle Daten** (Chats, Prompts, User-Einstellungen) werden im Docker Volume `open-webui` gespeichert.
 
@@ -122,7 +163,7 @@ docker run --rm -v open-webui:/data -v $(pwd):/backup alpine tar czf /backup/ope
 docker run --rm -v open-webui:/data -v $(pwd):/backup alpine sh -c "cd /data && tar xzf /backup/open-webui-backup.tar.gz"
 ```
 
-## 5. Helpful Commands
+## 7. Helpful Commands
 
 ### Logs anzeigen
 
@@ -174,7 +215,7 @@ ollama stop <model-name>
 docker exec -it open-webui sh
 ```
 
-## 6. Additional Documentation
+## 8. Additional Documentation
 
 - **[Monitoring and Observability Tools](Monitoring%20and%20Observability%20Tools.md)** - Overview of monitoring solutions (Uptime Kuma, Open WebUI Analytics, OpenTelemetry)
 - **[OpenTelemetry Concept and Setup](OpenTelemetry%20Concept%20and%20Setup.md)** - Understanding OpenTelemetry and how to configure it for Open WebUI

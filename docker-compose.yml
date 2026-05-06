@@ -15,11 +15,43 @@ services:
       - "8880:8880"   # Kokoro TTS API
     restart: unless-stopped
 
+  searxng:
+    image: docker.io/searxng/searxng:latest
+    container_name: searxng
+    ports:
+      - "8888:8080"   # SearXNG web search endpoint
+    volumes:
+      - ./websearch/config/:/etc/searxng/:ro
+      - ./websearch/data/:/var/cache/searxng/
+    environment:
+      - SEARXNG_BIND_ADDRESS=0.0.0.0
+      - SEARXNG_PORT=8080
+    restart: unless-stopped
+
+  openai-edge-tts:
+    image: travisvn/openai-edge-tts:latest
+    container_name: openai-edge-tts
+    ports:
+      - "5050:5050"   # OpenAI-compatible TTS endpoint
+    environment:
+      - API_KEY=your_api_key_here
+      - PORT=5050
+      - DEFAULT_VOICE=de-DE-SeraphinaMultilingualNeural
+      - DEFAULT_RESPONSE_FORMAT=mp3
+      - DEFAULT_SPEED=0.99
+      - DEFAULT_LANGUAGE=de-DE
+      - REQUIRE_API_KEY=True
+      - REMOVE_FILTER=False
+      - EXPAND_API=True
+    restart: unless-stopped
+
   open-webui:
     image: ghcr.io/open-webui/open-webui:main
     container_name: open-webui
     depends_on:
       - lgtm
+      - searxng
+      - openai-edge-tts
     ports:
       - "${OPEN_WEBUI_PORT:-8088}:8080"
     volumes:
@@ -31,6 +63,20 @@ services:
       - ENABLE_OTEL=true
       - ENABLE_OTEL_METRICS=true
       - ENABLE_OTEL_TRACES=true
+
+      # Web search against the dedicated SearXNG service
+      - ENABLE_WEB_SEARCH=True
+      - WEB_SEARCH_ENGINE=searxng
+      - WEB_SEARCH_RESULT_COUNT=3
+      - WEB_SEARCH_CONCURRENT_REQUESTS=10
+      - SEARXNG_QUERY_URL=http://searxng:8080/search?q=<query>
+
+      # OpenAI-compatible TTS against the dedicated openai-edge-tts service
+      - AUDIO_TTS_ENGINE=openai
+      - AUDIO_TTS_MODEL=tts-1-hd
+      - AUDIO_TTS_VOICE=de-DE-SeraphinaMultilingualNeural
+      - AUDIO_TTS_OPENAI_API_BASE_URL=http://openai-edge-tts:5050/v1
+      - AUDIO_TTS_OPENAI_API_KEY=your_api_key_here
 
       # Export zum LGTM Stack
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://lgtm:4317
